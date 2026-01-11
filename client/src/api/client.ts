@@ -1,9 +1,20 @@
 import axios from 'axios';
 import { supabase } from '../lib/supabase';
 
+// Determine API base URL
+const getApiBaseURL = () => {
+  // If VITE_API_URL is set (for development with separate backend), use it
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL;
+  }
+  
+  // Otherwise, use relative path for Vercel serverless functions
+  return '/api';
+};
+
 // Create axios instance with base configuration
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: getApiBaseURL(),
   headers: {
     'Content-Type': 'application/json',
   },

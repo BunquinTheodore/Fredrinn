@@ -3,8 +3,8 @@ import { ApiResponse, DashboardSummary, CheckInsPerDay, TopMember } from '../typ
 
 // Get dashboard summary stats
 export async function getDashboardSummary(range: '7d' | '30d' = '7d'): Promise<DashboardSummary> {
-  const response = await api.get<ApiResponse<DashboardSummary>>('/dashboard/summary', {
-    params: { range },
+  const response = await api.get<ApiResponse<DashboardSummary>>('/dashboard', {
+    params: { type: 'summary', range },
   });
   
   if (!response.data.success) {
@@ -16,8 +16,8 @@ export async function getDashboardSummary(range: '7d' | '30d' = '7d'): Promise<D
 
 // Get check-ins per day for charting
 export async function getCheckInsPerDay(range: '7d' | '30d' = '30d'): Promise<CheckInsPerDay[]> {
-  const response = await api.get<ApiResponse<CheckInsPerDay[]>>('/dashboard/checkins-per-day', {
-    params: { range },
+  const response = await api.get<ApiResponse<CheckInsPerDay[]>>('/dashboard', {
+    params: { type: 'checkins-per-day', range },
   });
   
   return response.data.data || [];

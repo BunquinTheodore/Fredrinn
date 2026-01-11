@@ -62,14 +62,40 @@ export async function getMembersByPlan(): Promise<MembersByPlan[]> {
   return response.data.data;
 }
 
-export async function getRevenueStats(): Promise<RevenueStats> {
-  const response = await api.get('/statistics/revenue');
-  return response.data.data;
+export async function getPlanDistribution(): Promise<{ data: PlanDistribution[]; totalActiveMembers: number }> {
+  const response = await api.get('/statistics', {
+    params: { type: 'membership-distribution' }
+  });
+  
+  // Transform the data to match expected format
+  const distributionData = response.data.data || [];
+  const totalActiveMembers = distributionData.reduce((sum: number, item: any) => sum + item.value, 0);
+  
+  const planDistribution = distributionData.map((item: any) => ({
+    name: item.name,
+    count: item.value,
+    percentage: totalActiveMembers > 0 ? (item.value / totalActiveMembers) * 100 : 0
+  }));
+  
+  return { data: planDistribution, totalActiveMembers };
 }
 
-export async function getPlanDistribution(): Promise<{ data: PlanDistribution[]; totalActiveMembers: number }> {
-  const response = await api.get('/statistics/plan-distribution');
-  return { data: response.data.data, totalActiveMembers: response.data.meta.totalActiveMembers };
+export async function getRevenueStats(): Promise<RevenueStats> {
+  // For now, return mock data since we need to implement revenue tracking
+  const today = new Date();
+  const period = {
+    today: today.toISOString().split('T')[0],
+    weekStart: new Date(today.getFullYear(), today.getMonth(), today.getDate() - today.getDay()).toISOString().split('T')[0],
+    monthStart: new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0]
+  };
+  
+  return {
+    dailyRevenue: 0,
+    weeklyRevenue: 0,
+    monthlyRevenue: 0,
+    totalRevenue: 0,
+    period
+  };
 }
 
 export async function getCheckInPatterns(): Promise<CheckInPatterns> {
