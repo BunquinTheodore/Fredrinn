@@ -1,15 +1,15 @@
 {
   "name": "gym-management-app",
   "version": "1.0.0",
+  "description": "Simple gym management dashboard for tracking members, check-ins, and statistics",
   "scripts": {
-    "build": "npm run build:client",
-    "build:client": "cd client && npm run build",
-    "build:server": "cd server && npm run build",
-    "dev": "npm run dev:client",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "cd client && npm run dev",
-    "dev:server": "cd server && npm run dev"
+    "dev:server": "cd server && npm run dev",
+    "build": "cd client && npm run build",
+    "start": "cd server && npm start"
   },
   "devDependencies": {
-    "@vercel/node": "^3.0.0"
+    "concurrently": "^8.2.0"
   }
 }

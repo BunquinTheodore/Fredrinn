@@ -35,9 +35,7 @@ export async function createMember(data: Partial<CreateMemberForm>): Promise<Mem
 
 // Get member by ID
 export async function getMember(id: string): Promise<MemberWithMembership> {
-  const response = await api.get<ApiResponse<MemberWithMembership>>('/members', {
-    params: { id },
-  });
+  const response = await api.get<ApiResponse<MemberWithMembership>>(`/members/${id}`);
   
   if (!response.data.success) {
     throw new Error(response.data.error || 'Failed to fetch member');

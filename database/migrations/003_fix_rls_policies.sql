@@ -1,4 +1,4 @@
--- Migration: Fix RLS policies for registration and multi-tenancy
+ -- Migration: Fix RLS policies for registration and multi-tenancy
 -- Run this in your Supabase SQL Editor
 
 -- ============================================

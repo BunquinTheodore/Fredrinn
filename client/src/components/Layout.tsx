@@ -1,15 +1,12 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import { 
   ClipboardList, 
   LayoutDashboard, 
   Dumbbell,
-  LogOut,
   BarChart3,
   Settings,
   DollarSign
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import toast from 'react-hot-toast';
 
 const navigation = [
   { name: 'Manage', href: '/manage', icon: Settings },
@@ -20,25 +17,6 @@ const navigation = [
 ];
 
 export default function Layout() {
-  const { gym, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  const handleSignOut = async () => {
-    await signOut();
-    toast.success('Signed out successfully');
-    navigate('/login');
-  };
-
-  // Get initials from gym owner name
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
-
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-gray-50">
       {/* Sidebar - Fixed position on desktop */}
@@ -48,7 +26,7 @@ export default function Layout() {
             <Dumbbell className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="font-bold text-lg">{gym?.name || 'The Body Studio'}</h1>
+            <h1 className="font-bold text-lg">The Body Studio</h1>
             <p className="text-xs text-cyan-100">Fitness Center</p>
           </div>
         </div>
@@ -72,24 +50,17 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* User section at bottom - pushed to bottom with flex */}
+        {/* Footer */}
         <div className="p-4 border-t border-cyan-500/30">
-          <div className="flex items-center gap-3 mb-4">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-              <span className="font-semibold">{gym?.owner_name ? getInitials(gym.owner_name) : 'U'}</span>
+              <span className="font-semibold">TB</span>
             </div>
             <div>
-              <p className="font-medium text-sm">{gym?.owner_name || 'Owner'}</p>
-              <p className="text-xs text-cyan-100">Owner</p>
+              <p className="font-medium text-sm">The Body Studio</p>
+              <p className="text-xs text-cyan-100">Admin</p>
             </div>
           </div>
-          <button 
-            onClick={handleSignOut}
-            className="flex items-center gap-2 text-cyan-200 hover:text-white transition-colors text-sm"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign out</span>
-          </button>
         </div>
       </aside>
 

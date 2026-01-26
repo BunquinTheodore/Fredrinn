@@ -1,7 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { authMiddleware } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import membersRouter from './routes/members.js';
 import checkInsRouter from './routes/checkIns.js';
@@ -15,6 +14,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// Default gym ID for single-gym mode
+const DEFAULT_GYM_ID = process.env.DEFAULT_GYM_ID || 'default-gym';
+
 // Middleware
 app.use(cors({
   origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -22,7 +24,17 @@ app.use(cors({
 }));
 app.use(express.json());
 
-// Health check endpoint (no auth required)
+// Inject default gym context for all API routes (no auth needed)
+app.use('/api', (req, res, next) => {
+  req.context = {
+    gymId: DEFAULT_GYM_ID,
+    userId: 'admin',
+    role: 'owner' as const,
+  };
+  next();
+});
+
+// Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'ok', 
@@ -30,9 +42,6 @@ app.get('/api/health', (req, res) => {
     environment: process.env.NODE_ENV || 'development',
   });
 });
-
-// Apply auth middleware to all /api routes
-app.use('/api', authMiddleware);
 
 // API Routes
 app.use('/api/members', membersRouter);

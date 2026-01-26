@@ -114,6 +114,8 @@ router.get(
     const search = (req.query.search as string) || '';
     const today = new Date().toISOString().split('T')[0];
 
+    console.log(`Searching members for gym: ${gymId}, search term: "${search}"`);
+
     // Build query
     let query = supabase
       .from('members')
@@ -146,6 +148,8 @@ router.get(
     query = query.limit(50);
 
     const { data: members, error } = await query;
+
+    console.log(`Found ${members?.length || 0} members for gym ${gymId}`);
 
     if (error) {
       console.error('Error searching members:', error);
