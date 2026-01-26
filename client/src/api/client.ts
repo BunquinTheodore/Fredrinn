@@ -1,11 +1,10 @@
 import axios from 'axios';
 
-// API base URL - use environment variable or default to localhost
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
-
-// Create axios instance with base configuration
+// Create axios instance - uses relative path which works for both:
+// - Development: Vite proxy forwards /api to backend
+// - Production: Same server serves both frontend and API
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: '/api',
   headers: {
     'Content-Type': 'application/json',
   },

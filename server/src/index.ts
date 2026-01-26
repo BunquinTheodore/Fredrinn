@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { errorHandler } from './middleware/errorHandler.js';
 import membersRouter from './routes/members.js';
@@ -11,17 +13,19 @@ import statisticsRouter from './routes/statistics.js';
 // Load environment variables
 dotenv.config();
 
+// ES Module dirname workaround
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3000;
+const isDev = process.env.NODE_ENV !== 'production';
 
 // Default gym ID for single-gym mode
 const DEFAULT_GYM_ID = process.env.DEFAULT_GYM_ID || 'default-gym';
 
 // Middleware
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  credentials: true,
-}));
+app.use(cors());
 app.use(express.json());
 
 // Inject default gym context for all API routes (no auth needed)
@@ -58,18 +62,30 @@ app.use('/api/*', (req, res) => {
   });
 });
 
+// Serve static frontend files in production
+if (!isDev) {
+  const clientDistPath = path.join(__dirname, '../../client/dist');
+  app.use(express.static(clientDistPath));
+  
+  // Handle client-side routing - serve index.html for all non-API routes
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
+
 // Global error handler
 app.use(errorHandler);
 
 // Start server
 app.listen(PORT, () => {
+  const portPadded = String(PORT).padEnd(4);
   console.log(`
 ╔════════════════════════════════════════════════════════════╗
-║           Gym Management API Server                        ║
+║           Gym Management System                            ║
 ╠════════════════════════════════════════════════════════════╣
-║  🚀 Server running on http://localhost:${PORT}               ║
-║  📋 API endpoints available at /api/*                      ║
-║  🔧 Environment: ${(process.env.NODE_ENV || 'development').padEnd(38)}║
+║  🚀 Server running on http://localhost:${portPadded}              ║
+║  📋 API endpoints at /api/*                                ║
+║  🔧 Mode: ${isDev ? 'Development (use Vite for frontend)    ' : 'Production (serving built frontend)'}║
 ╚════════════════════════════════════════════════════════════╝
   `);
 });
